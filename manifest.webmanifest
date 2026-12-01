@@ -1,0 +1,59 @@
+{
+  "id": "./",
+  "name": "Arcana Tarot — Academia Interactiva y Tiradas",
+  "short_name": "Arcana Tarot",
+  "description": "Aprende el significado de las 78 cartas del Tarot Rider-Waite-Smith al derecho e invertidas, practica tiradas reales en mesa interactiva y domina tu lectura.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#13110f",
+  "theme_color": "#13110f",
+  "categories": ["education", "games", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Desafío de Cartas",
+      "short_name": "Desafío",
+      "description": "Practica significados al derecho e invertidas",
+      "url": "./#quiz",
+      "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mesa de Tiradas",
+      "short_name": "Tiradas",
+      "description": "Realiza una tirada interactiva con las 78 cartas",
+      "url": "./#simulator",
+      "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Grimorio 78 Cartas",
+      "short_name": "Grimorio",
+      "description": "Consulta significados, simbolismo y flashcards",
+      "url": "./#grimoire",
+      "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Arcana Tarot — Academia Interactiva de Cartas y Tiradas</title>
+  <meta name="description" content="Aprende el significado de las 78 cartas del Tarot Rider-Waite-Smith al derecho e invertidas, domina los distintos tipos de tiradas y practica en una mesa interactiva instalable sin conexión.">
+  <meta name="theme-color" content="#141210">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Arcana Tarot">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+
+  <!-- Optional typographic enhancement when online (graceful serif/sans fallbacks offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- HEADER & PROGRESS BAR                                                  -->
+  <!-- ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <img id="brand-icon-img" src="./assets/icons/icon-192.png" alt="Emblema Arcana Tarot">
+        </div>
+        <div>
+          <h1 class="brand-title">
+            <span>ARCANA TAROT</span>
+            <span class="brand-badge">78 Cartas</span>
+          </h1>
+          <p class="brand-sub">Academia interactiva: significados al derecho, invertidas y tiradas</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="pwa-install-btn" class="icon-btn icon-btn--install" onclick="openInstallModal()" title="Instalar como aplicación o guardar sin conexión">
+          <span id="pwa-install-icon"></span>
+          <span id="pwa-install-label">Instalar App</span>
+        </button>
+
+        <div class="stat-pill" title="Experiencia y rango actual">
+          <span id="hdr-xp-ico"></span>
+          <span id="user-rank" class="stat-rank hide-sm">Aprendiz</span>
+          <span class="stat-sep hide-sm">·</span>
+          <strong><span id="user-xp">0</span> XP</strong>
+        </div>
+
+        <div class="stat-pill stat-pill--streak" title="Racha de aciertos seguidos">
+          <span id="hdr-streak-ico"></span>
+          <strong id="user-streak">0</strong>
+        </div>
+
+        <div class="stat-pill stat-pill--mastery hide-sm" title="Cartas dominadas al derecho e invertidas">
+          <span id="hdr-mastery-ico"></span>
+          <strong id="mastered-count">0/78</strong>
+        </div>
+
+        <button id="sound-toggle" class="icon-btn" onclick="toggleSound()" aria-label="Activar o silenciar sonidos" title="Activar o silenciar efectos de sonido">
+          <span id="sound-icon"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Secciones principales">
+      <button id="tab-btn-quiz" class="nav-tab is-active" onclick="switchTab('quiz')">
+        <span data-ico="sparkles"></span>
+        <span>1. Academia de Cartas</span>
+      </button>
+      <button id="tab-btn-spreads" class="nav-tab" onclick="switchTab('spreads')">
+        <span data-ico="compass"></span>
+        <span>2. Maestro de Tiradas</span>
+      </button>
+      <button id="tab-btn-simulator" class="nav-tab" onclick="switchTab('simulator')">
+        <span data-ico="layers"></span>
+        <span>3. Mesa de Tiradas</span>
+      </button>
+      <button id="tab-btn-grimoire" class="nav-tab" onclick="switchTab('grimoire')">
+        <span data-ico="book"></span>
+        <span>4. Grimorio y Guía</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN APPLICATION CONTENT                                               -->
+  <!-- ====================================================================== -->
+  <main class="app-main">
+
+    <!-- ==================================================================== -->
+    <!-- TAB 1: ACADEMIA DE CARTAS (5 MODOS: QUIZ + DUELO + VISUAL + FLASHCARDS)-->
+    <!-- ==================================================================== -->
+    <section id="tab-quiz" class="tab-section" aria-label="Academia de cartas">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title"><span data-ico="sparkles"></span> Academia de Cartas: Derecho e Invertidas</h2>
+            <p class="section-lead">Domina el simbolismo visual de las 78 cartas Rider-Waite-Smith, distingue su sentido al derecho frente al invertido y consolida tu memoria con flashcards espaciadas.</p>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="Modo de entrenamiento">
+            <button id="quiz-mode-meaning" class="seg-btn is-active" onclick="setQuizMode('meaning')">Significado</button>
+            <button id="quiz-mode-duel" class="seg-btn" onclick="setQuizMode('duel')">¿Derecho o Inv.?</button>
+            <button id="quiz-mode-visual" class="seg-btn" onclick="setQuizMode('visual')">Reconocer Imagen</button>
+            <button id="quiz-mode-context" class="seg-btn" onclick="setQuizMode('context')">Amor y Trabajo</button>
+            <button id="quiz-mode-flashcards" class="seg-btn" onclick="setQuizMode('flashcards')">Flashcards</button>
+          </div>
+        </div>
+
+        <div class="quiz-controls">
+          <div class="quiz-filters">
+            <select id="quiz-deck-filter" class="select" onchange="refreshAcademyMode()" aria-label="Filtrar mazo">
+              <option value="all">Mazo Completo (78 Cartas)</option>
+              <option value="major">Arcanos Mayores (22)</option>
+              <option value="wands">Palo de Bastos · Fuego (14)</option>
+              <option value="cups">Palo de Copas · Agua (14)</option>
+              <option value="swords">Palo de Espadas · Aire (14)</option>
+              <option value="pentacles">Palo de Oros · Tierra (14)</option>
+            </select>
+
+            <select id="quiz-orientation-filter" class="select" onchange="refreshAcademyMode()" aria-label="Filtrar orientación">
+              <option value="mixed">Al Derecho + Invertidas (Mixto)</option>
+              <option value="upright">Solo Al Derecho</option>
+              <option value="reversed">Solo Invertidas (Práctica intensiva)</option>
+            </select>
+          </div>
+
+          <label class="check-label" title="Prioriza cartas que aún no has marcado como dominadas">
+            <input type="checkbox" id="quiz-smart-focus" checked onchange="refreshAcademyMode()">
+            <span>Priorizar cartas pendientes</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- QUIZ ENGINE VIEW (Modes: meaning, duel, visual, context) -->
+      <div id="academy-quiz-view" class="quiz-grid">
+        <div class="panel panel--velvet quiz-stage">
+          <div id="quiz-orientation-badge" class="badge badge--upright">Carta Al Derecho</div>
+          <div id="quiz-card-display" class="quiz-card-slot"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+            <button id="quiz-compare-flip-btn" class="btn btn--sm hidden" onclick="toggleQuizCardPreviewOrientation()">
+              <span data-ico="rotate"></span>
+              <span>Girar 180° para comparar</span>
+            </button>
+            <button id="quiz-study-open-btn" class="btn btn--sm btn--ghost hidden" onclick="openCurrentQuizCardInModal()">
+              <span data-ico="book"></span>
+              <span>Ficha completa</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="quiz-meta-row">
+            <span id="quiz-question-category" class="badge badge--gold">Interpretación en Lectura</span>
+            <span style="font-size:0.8rem; color:var(--ink-muted);">
+              Precisión de sesión: <strong id="quiz-score-counter" style="color:var(--ink-primary);">0 / 0</strong>
+            </span>
+          </div>
+
+          <h3 id="quiz-question-prompt" class="quiz-prompt">Preparando el mazo…</h3>
+
+          <div id="quiz-options-container" class="options-stack"></div>
+
+          <div id="quiz-feedback-box" class="feedback-box hidden">
+            <div class="feedback-head">
+              <h4 id="quiz-feedback-title" class="feedback-title"></h4>
+              <button id="quiz-next-btn" class="btn btn--primary btn--sm" onclick="generateCardQuestion()">
+                <span>Siguiente Carta</span>
+                <span data-ico="arrowRight"></span>
+              </button>
+            </div>
+            <div id="quiz-feedback-details"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLASHCARDS SRS STUDIO VIEW -->
+      <div id="academy-flashcards-view" class="hidden flashcard-studio">
+        <div class="panel panel--velvet quiz-stage">
+          <div id="fc-orientation-badge" class="badge badge--upright">Al Derecho</div>
+
+          <div class="flip-scene flashcard-deck-card" onclick="flipFlashcard()" role="button" tabindex="0" aria-label="Voltear flashcard">
+            <div id="fc-flip-inner" class="flip-card">
+              <div class="flip-face" id="fc-front-face"></div>
+              <div class="flip-face flip-face--front" id="fc-back-face"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn btn--sm" onclick="flipFlashcard()">
+              <span data-ico="flip"></span>
+              <span id="fc-flip-btn-label">Ver significado</span>
+            </button>
+            <button class="btn btn--sm btn--ghost" onclick="toggleFlashcardOrientation()">
+              <span data-ico="rotate"></span>
+              <span>Cambiar Derecho / Inv.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="quiz-meta-row">
+            <span class="badge badge--gold">Repaso Activo · Flashcards</span>
+            <span id="fc-mastery-pill" style="font-size:0.8rem; color:var(--ink-muted);"></span>
+          </div>
+
+          <div id="fc-hidden-hint" style="padding:26px 14px; text-align:center; color:var(--ink-secondary);">
+            <p style="margin:0 0 8px; font-size:1rem; font-weight:600; color:var(--ink-primary);">Observa los símbolos de la ilustración</p>
+            <p style="margin:0 0 18px; font-size:0.86rem; color:var(--ink-muted);">Antes de revelar la respuesta, intenta recordar sus palabras clave, su energía en esta orientación y un consejo práctico.</p>
+            <button class="btn btn--primary" onclick="flipFlashcard()">
+              <span data-ico="eye"></span>
+              <span>Revelar Respuesta</span>
+            </button>
+          </div>
+
+          <div id="fc-revealed-panel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+            <div id="fc-answer-content"></div>
+            <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px;">
+              <p style="margin:0 0 8px; font-size:0.78rem; color:var(--ink-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">¿Qué tal la recordabas?</p>
+              <div class="srs-rating-row">
+                <button class="btn btn--reversed btn--sm" onclick="rateFlashcard('again')">Aún cuesta</button>
+                <button class="btn btn--sm" onclick="rateFlashcard('good')">La recordé</button>
+                <button class="btn btn--upright btn--sm" onclick="rateFlashcard('mastered')">¡Dominada!</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 2: MAESTRO DE TIRADAS (SELECTOR + POSICIONES + CASOS REALES)     -->
+    <!-- ==================================================================== -->
+    <section id="tab-spreads" class="tab-section hidden" aria-label="Maestro de tiradas">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title"><span data-ico="compass"></span> Maestro de Tiradas: Esquemas y Lectura</h2>
+            <p class="section-lead">Aprende qué tirada elegir para cada consulta, en qué orden colocar cada carta sobre la mesa y cómo tejer una interpretación coherente combinando cartas al derecho e invertidas.</p>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="Modo de entrenamiento de tiradas">
+            <button id="trainer-mode-selector" class="seg-btn is-active" onclick="setSpreadTrainerMode('selector')">1. ¿Qué tirada elegir?</button>
+            <button id="trainer-mode-positions" class="seg-btn" onclick="setSpreadTrainerMode('positions')">2. Esquemas y Orden</button>
+            <button id="trainer-mode-cases" class="seg-btn" onclick="setSpreadTrainerMode('cases')">3. Casos Reales</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBMODE 1: DIAGNOSTIC SPREAD SELECTOR -->
+      <div id="spread-trainer-selector-view" class="panel" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="quiz-meta-row">
+          <span class="badge badge--gold">Diagnóstico de Consultante</span>
+          <button class="btn btn--sm btn--ghost" onclick="generateSpreadSelectorChallenge()">
+            <span data-ico="shuffle"></span>
+            <span>Otra consulta</span>
+          </button>
+        </div>
+
+        <div style="padding:16px 18px; border-radius:14px; background:var(--bg-inset); border-left:3px solid var(--gold-400);">
+          <p style="margin:0 0 6px; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold-300); font-weight:700;">Situación del consultante:</p>
+          <p id="selector-querent-text" style="margin:0; font-size:1rem; color:var(--ink-primary); line-height:1.55;"></p>
+        </div>
+
+        <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary); font-weight:600;">¿Cuál de estas tiradas resulta más adecuada para responderle con claridad?</p>
+        <div id="selector-options-container" class="options-stack"></div>
+        <div id="selector-feedback-box" class="feedback-box hidden"></div>
+      </div>
+
+      <!-- SUBMODE 2: POSITIONS & PLACEMENT ORDER TRAINER -->
+      <div id="spread-trainer-positions-view" class="trainer-grid hidden">
+        <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="panel-header" style="align-items:center;">
+            <label for="trainer-spread-select" class="field-label" style="margin:0;">Tirada a dominar:</label>
+            <select id="trainer-spread-select" class="select" style="max-width:340px;" onchange="initPositionTrainerForSpread()"></select>
+          </div>
+
+          <div id="trainer-spread-meta" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+          <p id="trainer-spread-desc" style="margin:0; font-size:0.85rem; color:var(--ink-secondary);"></p>
+
+          <div id="trainer-spread-board" class="spread-board-frame"></div>
+
+          <!-- Step-by-step How-to Guide for this spread -->
+          <div style="border-top:1px solid rgba(255,255,255,0.07); padding-top:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <h3 style="margin:0; font-family:var(--font-display); font-size:0.95rem; color:var(--gold-200);">Cómo hacer esta tirada paso a paso</h3>
+              <button class="btn btn--sm btn--primary" onclick="launchSpreadInSimulator()">
+                <span data-ico="layers"></span>
+                <span>Practicarla en la Mesa</span>
+              </button>
+            </div>
+            <div id="trainer-howto-steps" class="steps-list"></div>
+            <div id="trainer-reading-tip" class="tip-callout" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="seg-group" style="align-self:flex-start;">
+            <button id="pos-submode-quiz" class="seg-btn is-active" onclick="setPositionSubmode('quiz')">Identificar Posición</button>
+            <button id="pos-submode-order" class="seg-btn" onclick="setPositionSubmode('order')">Orden de Colocación</button>
+          </div>
+
+          <div id="pos-quiz-panel" style="display:flex; flex-direction:column; gap:12px;">
+            <p id="pos-quiz-subtitle" style="margin:0; font-size:0.76rem; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.06em;">Pulsa en el esquema o elige la posición correcta:</p>
+            <h3 id="position-quiz-question" style="margin:0; font-size:1rem; line-height:1.5; color:var(--ink-primary);"></h3>
+            <div id="position-quiz-options" class="options-stack"></div>
+            <div id="position-quiz-feedback" class="feedback-box hidden"></div>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.07); padding-top:12px;">
+            <button class="btn btn--sm btn--ghost" onclick="toggleSpreadCheatSheet()">
+              <span data-ico="book"></span>
+              <span>Ver mapa completo de posiciones</span>
+            </button>
+            <div id="spread-cheatsheet-list" class="steps-list hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBMODE 3: REAL QUERENT READING CASES -->
+      <div id="spread-trainer-cases-view" class="panel hidden" style="display:flex; flex-direction:column; gap:18px;">
+        <div class="panel-header" style="border-bottom:1px solid rgba(255,255,255,0.07); padding-bottom:14px;">
+          <div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span id="case-spread-badge" class="badge badge--gold">Tirada</span>
+              <span id="case-category-badge" class="badge badge--earth">Categoría</span>
+            </div>
+            <h3 id="case-querent-title" style="margin:0; font-family:var(--font-display); font-size:1.1rem; color:var(--ink-primary); line-height:1.4;"></h3>
+          </div>
+          <button class="btn btn--sm" onclick="generateReadingCase()">
+            <span data-ico="shuffle"></span>
+            <span>Nuevo Caso</span>
+          </button>
+        </div>
+
+        <p style="margin:0; font-size:0.8rem; color:var(--ink-muted);">Pulsa sobre cualquier carta si deseas inspeccionar su ficha completa antes de responder.</p>
+        <div id="case-cards-row" class="case-cards-row"></div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <h4 style="margin:0; font-size:0.95rem; color:var(--gold-200);">¿Qué lectura integrada conecta correctamente posiciones y orientaciones (Derecho / Invertida)?</h4>
+          <div id="case-options-container" class="options-stack"></div>
+          <div id="case-feedback-box" class="feedback-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 3: MESA DE TIRADAS INTERACTIVA (SIMULADOR COMPLETO)              -->
+    <!-- ==================================================================== -->
+    <section id="tab-simulator" class="tab-section hidden" aria-label="Mesa de tiradas interactiva">
+      <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="sim-top-grid">
+          <div>
+            <label for="sim-question-input" class="field-label">
+              <span>Tu Pregunta o Intención</span>
+              <button type="button" onclick="insertSampleQuestion()" style="background:none; border:none; color:var(--gold-300); font-size:0.74rem; text-decoration:underline; text-transform:none; letter-spacing:0; font-weight:500;">Sugerir pregunta abierta</button>
+            </label>
+            <input id="sim-question-input" class="input" type="text" placeholder="Ej. ¿Qué energía me conviene cultivar para desbloquear este proyecto?">
+          </div>
+
+          <div>
+            <label for="sim-spread-select" class="field-label"><span>Tipo de Tirada (10 esquemas)</span></label>
+            <select id="sim-spread-select" class="select" onchange="setupSimulatorBoard()"></select>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="sim-deal-btn" class="btn btn--primary" onclick="startSimulatorSpread(false)">
+              <span data-ico="hand"></span>
+              <span>Elegir del Abanico</span>
+            </button>
+            <button id="sim-quick-deal-btn" class="btn" onclick="startSimulatorSpread(true)" title="Repartir todas las cartas automáticamente">
+              <span data-ico="shuffle"></span>
+              <span>Tirada Rápida</span>
+            </button>
+            <button id="sim-reveal-all-btn" class="btn btn--ghost" onclick="revealAllSimCards()" title="Destapar todas las cartas de la mesa">
+              <span data-ico="eye"></span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="display:flex; flex-wrap:wrap; gap:16px;">
+            <label class="check-label">
+              <input type="checkbox" id="sim-allow-reversed" checked>
+              <span>Incluir Cartas Invertidas (~45%)</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="sim-major-only">
+              <span>Solo 22 Arcanos Mayores</span>
+            </label>
+            <label class="check-label" style="color:var(--gold-200);">
+              <input type="checkbox" id="sim-practice-guess" checked>
+              <span>Modo Aprendizaje (autoevaluar al destapar)</span>
+            </label>
+          </div>
+          <span id="sim-spread-hint" style="font-size:0.78rem; color:var(--ink-muted); font-style:italic;"></span>
+        </div>
+      </div>
+
+      <!-- READING TABLE + INSPECTOR -->
+      <div class="sim-workspace">
+        <div class="panel panel--velvet" style="display:flex; flex-direction:column; gap:14px; min-height:480px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-bottom:1px solid rgba(255,255,255,0.07); padding-bottom:10px;">
+            <div>
+              <span id="sim-board-title" style="font-family:var(--font-display); font-weight:700; font-size:0.95rem; letter-spacing:0.06em; color:var(--gold-200); text-transform:uppercase;"></span>
+              <span id="sim-board-level" class="badge badge--gold" style="margin-left:8px;"></span>
+            </div>
+            <span id="sim-table-instruction" style="font-size:0.78rem; color:var(--ink-muted);">Pulsa en cada carta para destaparla e interpretarla</span>
+          </div>
+
+          <!-- Interactive Manual Card Fan (shown during manual pick mode) -->
+          <div id="sim-fan-box" class="fan-ritual-box hidden">
+            <p id="sim-fan-prompt" class="fan-ritual-prompt"></p>
+            <div id="sim-card-fan" class="card-fan"></div>
+            <button class="btn btn--sm btn--ghost" style="margin-top:8px;" onclick="autoCompleteRemainingPicks()">Completar resto automáticamente</button>
+          </div>
+
+          <!-- True Geometry Spread Canvas -->
+          <div id="sim-table-slots" style="margin:auto 0;"></div>
+
+          <!-- Panoramic Synthesis Panel (Shown when all cards are revealed) -->
+          <div id="sim-panoramic-box" class="hidden" style="margin-top:12px; padding:16px; border-radius:14px; background:rgba(16,14,12,0.92); border:1px solid var(--border-brass); display:flex; flex-direction:column; gap:12px;">
+            <div class="panel-header" style="align-items:center;">
+              <h3 style="margin:0; font-family:var(--font-display); font-size:0.98rem; color:var(--gold-200); display:flex; align-items:center; gap:8px;">
+                <span data-ico="sparkles"></span> Síntesis Panorámica de tu Lectura
+              </h3>
+              <button class="btn btn--upright btn--sm" onclick="saveReadingToJournal()">
+                <span data-ico="bookmark"></span>
+                <span>Guardar en Diario</span>
+              </button>
+            </div>
+            <div id="sim-panoramic-stats" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+            <div id="sim-elemental-bars" class="elem-bar"></div>
+            <p id="sim-panoramic-narrative" style="margin:0; font-size:0.85rem; color:var(--ink-secondary); line-height:1.6;"></p>
+            <div>
+              <label for="sim-journal-notes" class="field-label"><span>Tus notas personales de reflexión (opcional)</span></label>
+              <textarea id="sim-journal-notes" class="textarea" rows="2" placeholder="Anota qué resonó contigo, intuiciones o decisiones que tomarás…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Right Inspector -->
+        <aside class="panel inspector-sticky" aria-label="Inspector de carta seleccionada">
+          <div id="sim-inspector-empty" style="text-align:center; padding:34px 12px; color:var(--ink-muted);">
+            <div style="font-size:2rem; color:var(--gold-400); margin-bottom:10px;" data-ico="hand"></div>
+            <p style="margin:0 0 6px; font-weight:600; color:var(--ink-primary);">Selecciona una carta sobre la mesa</p>
+            <p style="margin:0; font-size:0.82rem; line-height:1.5;">Al pulsar una carta boca abajo la girarás con su ilustración real y podrás estudiar su significado exacto en esa posición.</p>
+          </div>
+
+          <div id="sim-inspector-content" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; border-bottom:1px solid rgba(255,255,255,0.07); padding-bottom:10px;">
+              <span id="sim-insp-pos-badge" style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--gold-300);"></span>
+              <span id="sim-insp-orientation" class="badge"></span>
+            </div>
+
+            <p id="sim-insp-pos-role" style="margin:0; font-size:0.8rem; color:var(--ink-muted);"></p>
+
+            <div class="insp-card-preview">
+              <div id="sim-insp-thumb" class="insp-card-thumb"></div>
+              <div style="min-width:0; flex:1;">
+                <h3 id="sim-insp-card-name" style="margin:0; font-family:var(--font-display); font-size:1.12rem; color:var(--ink-primary);"></h3>
+                <p id="sim-insp-card-meta" style="margin:3px 0 8px; font-size:0.76rem; color:var(--ink-muted);"></p>
+                <button class="btn btn--sm btn--ghost" onclick="openSelectedSimCardInModal()">
+                  <span data-ico="book"></span>
+                  <span>Ver ficha completa</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Practice Self-Check -->
+            <div id="sim-insp-practice-box" class="hidden" style="padding:12px; border-radius:12px; background:var(--bg-inset); border:1px solid var(--border-brass); display:flex; flex-direction:column; gap:10px;">
+              <p style="margin:0; font-size:0.8rem; font-weight:700; color:var(--gold-200);">Autoevaluación rápida: ¿Qué expresa esta carta en su orientación actual?</p>
+              <div id="sim-insp-practice-options" class="options-stack"></div>
+            </div>
+
+            <!-- Full Interpretation -->
+            <div id="sim-insp-meaning-box" style="display:flex; flex-direction:column; gap:9px;">
+              <div class="info-block">
+                <span class="info-block__label">Palabras Clave Activas</span>
+                <p id="sim-insp-keywords" class="strong-text"></p>
+              </div>
+              <div class="info-block">
+                <span class="info-block__label">Interpretación en esta Posición</span>
+                <p id="sim-insp-meaning"></p>
+              </div>
+              <div id="sim-insp-revtip-wrap" class="tip-callout hidden"></div>
+              <div class="info-block">
+                <span class="info-block__label">Consejo Práctico</span>
+                <p id="sim-insp-advice"></p>
+              </div>
+              <div class="info-block">
+                <span class="info-block__label">Simbolismo Visual (Rider-Waite-Smith)</span>
+                <p id="sim-insp-symbolism" style="font-size:0.78rem;"></p>
+              </div>
+              <div class="info-block">
+                <span id="sim-insp-opposite-label" class="info-block__label"></span>
+                <p id="sim-insp-opposite-text" style="font-size:0.78rem; font-style:italic;"></p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- READING JOURNAL -->
+      <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="panel-header" style="align-items:center;">
+          <h3 class="section-title" style="font-size:1rem;"><span data-ico="bookmark"></span> Diario de Tiradas Guardadas</h3>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn--sm btn--ghost" onclick="exportReadingJournal()">
+              <span data-ico="download"></span>
+              <span>Exportar (.txt)</span>
+            </button>
+            <button class="btn btn--sm btn--ghost" onclick="clearReadingJournal()" style="color:var(--reversed-fg);">
+              <span data-ico="trash"></span>
+              <span>Vaciar</span>
+            </button>
+          </div>
+        </div>
+        <div id="sim-journal-list" class="journal-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 4: GRIMORIO DE LAS 78 CARTAS & GUÍA DE FUNDAMENTOS               -->
+    <!-- ==================================================================== -->
+    <section id="tab-grimoire" class="tab-section hidden" aria-label="Grimorio de 78 cartas y fundamentos">
+      <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-title"><span data-ico="book"></span> Grimorio de las 78 Cartas y Fundamentos</h2>
+            <p class="section-lead">Explora toda la baraja ilustrada, gira todas las cartas 180° para estudiar sus significados invertidos y consulta la guía rápida de lectura.</p>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="seg-group">
+              <button id="grim-view-cards-btn" class="seg-btn is-active" onclick="setGrimoireView('cards')">78 Cartas</button>
+              <button id="grim-view-guide-btn" class="seg-btn" onclick="setGrimoireView('guide')">Guía de Fundamentos</button>
+            </div>
+            <button id="grimoire-global-flip-btn" class="btn btn--primary btn--sm" onclick="toggleGrimoireGlobalOrientation()">
+              <span data-ico="rotate"></span>
+              <span id="grimoire-global-flip-text">Girar todas a Invertidas</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="grimoire-filters-wrap" class="grimoire-toolbar">
+          <div class="search-wrap">
+            <span data-ico="search"></span>
+            <input id="grimoire-search" class="input" type="search" oninput="renderGrimoireGrid()" placeholder="Buscar carta, símbolo, planeta o palabra clave…">
+          </div>
+
+          <div class="filter-pills">
+            <button onclick="setGrimoireFilter('all')" data-suit="all" class="seg-btn is-active grim-filter-btn">Todas (78)</button>
+            <button onclick="setGrimoireFilter('major')" data-suit="major" class="seg-btn grim-filter-btn">Mayores (22)</button>
+            <button onclick="setGrimoireFilter('wands')" data-suit="wands" class="seg-btn grim-filter-btn">Bastos</button>
+            <button onclick="setGrimoireFilter('cups')" data-suit="cups" class="seg-btn grim-filter-btn">Copas</button>
+            <button onclick="setGrimoireFilter('swords')" data-suit="swords" class="seg-btn grim-filter-btn">Espadas</button>
+            <button onclick="setGrimoireFilter('pentacles')" data-suit="pentacles" class="seg-btn grim-filter-btn">Oros</button>
+            <button onclick="setGrimoireFilter('pending')" data-suit="pending" class="seg-btn grim-filter-btn">Por dominar</button>
+            <button onclick="setGrimoireFilter('mastered')" data-suit="mastered" class="seg-btn grim-filter-btn">Dominadas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="grimoire-grid" class="grimoire-grid"></div>
+
+      <!-- Fundamentals Guide View -->
+      <div id="grimoire-guide-view" class="hidden" style="display:flex; flex-direction:column; gap:18px;">
+        <div class="panel">
+          <h3 class="section-title" style="font-size:1.05rem; margin-bottom:12px;"><span data-ico="rotate"></span> Cómo leer Cartas Invertidas (Las 4 Lentes Clásicas)</h3>
+          <p class="section-lead" style="margin-bottom:14px;">Una carta invertida casi nunca significa «mala suerte». En la lectura profesional se interpreta aplicando una de estas cuatro lentes según la pregunta y las cartas vecinas:</p>
+          <div id="guide-reversals-grid" class="fundamentals-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="font-size:1.05rem; margin-bottom:12px;"><span data-ico="flame"></span> Los 4 Palos y el Equilibrio Elemental</h3>
+          <div id="guide-elements-grid" class="fundamentals-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="font-size:1.05rem; margin-bottom:12px;"><span data-ico="sparkles"></span> Numerología de los Arcanos Menores y la Corte</h3>
+          <p class="section-lead" style="margin-bottom:14px;">Combinando el número (o figura de la corte) con el elemento del palo puedes deducir el significado de cualquiera de los 56 Arcanos Menores:</p>
+          <div id="guide-numerology-grid" class="fundamentals-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="font-size:1.05rem; margin-bottom:12px;"><span data-ico="layers"></span> Ritual Paso a Paso para una Buena Tirada</h3>
+          <div id="guide-ritual-list" class="steps-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- MOBILE NATIVE BOTTOM NAVIGATION BAR                                    -->
+  <!-- ====================================================================== -->
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <button id="mob-tab-quiz" class="mobile-tab is-active" onclick="switchTab('quiz')">
+      <span data-ico="sparkles"></span>
+      <span>Academia</span>
+    </button>
+    <button id="mob-tab-spreads" class="mobile-tab" onclick="switchTab('spreads')">
+      <span data-ico="compass"></span>
+      <span>Tiradas</span>
+    </button>
+    <button id="mob-tab-simulator" class="mobile-tab" onclick="switchTab('simulator')">
+      <span data-ico="layers"></span>
+      <span>Mesa</span>
+    </button>
+    <button id="mob-tab-grimoire" class="mobile-tab" onclick="switchTab('grimoire')">
+      <span data-ico="book"></span>
+      <span>Grimorio</span>
+    </button>
+  </nav>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: DETAILED CARD STUDY STUDIO                                    -->
+  <!-- ====================================================================== -->
+  <div id="card-study-modal" class="modal-backdrop hidden" onclick="handleBackdropClose(event, 'card-study-modal')" role="dialog" aria-modal="true" aria-label="Estudio detallado de carta">
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn--sm btn--ghost" onclick="navigateStudyModal(-1)" title="Carta anterior">
+            <span data-ico="arrowLeft"></span>
+          </button>
+          <button class="btn btn--sm btn--ghost" onclick="navigateStudyModal(1)" title="Siguiente carta">
+            <span data-ico="arrowRight"></span>
+          </button>
+          <span id="modal-card-counter" style="font-size:0.76rem; color:var(--ink-muted);"></span>
+        </div>
+        <button class="icon-btn" onclick="closeModal('card-study-modal')" aria-label="Cerrar ventana">
+          <span data-ico="close"></span>
+        </button>
+      </div>
+      <div id="modal-card-body"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: PWA INSTALL & OFFLINE DECK CACHE MANAGER                      -->
+  <!-- ====================================================================== -->
+  <div id="install-modal" class="modal-backdrop hidden" onclick="handleBackdropClose(event, 'install-modal')" role="dialog" aria-modal="true" aria-label="Instalar aplicación">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-topbar">
+        <h3 class="section-title" style="font-size:1.02rem;"><span data-ico="smartphone"></span> Instalar Arcana Tarot como App</h3>
+        <button class="icon-btn" onclick="closeModal('install-modal')" aria-label="Cerrar ventana">
+          <span data-ico="close"></span>
+        </button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px; font-size:0.84rem; color:var(--ink-secondary);">
+        <p style="margin:0;">Arcana Tarot es una <strong style="color:var(--ink-primary);">Aplicación Web Progresiva (PWA)</strong>: puedes instalarla en la pantalla de inicio de tu móvil, tablet u ordenador y usarla a pantalla completa incluso sin internet.</p>
+
+        <!-- Native Prompt CTA (Visible when browser triggers beforeinstallprompt) -->
+        <div id="pwa-native-install-box" class="hidden" style="padding:14px; border-radius:12px; background:rgba(207,166,80,0.12); border:1px solid var(--border-brass); text-align:center;">
+          <button class="btn btn--primary" style="width:100%;" onclick="triggerNativeInstall()">
+            <span data-ico="download"></span>
+            <span>Instalar Arcana Tarot ahora</span>
+          </button>
+        </div>
+
+        <div id="pwa-already-installed-box" class="hidden tip-callout">
+          <strong>¡App instalada!</strong> Ya estás ejecutando Arcana Tarot en modo aplicación independiente.
+        </div>
+
+        <!-- Offline 78-Card Cache Downloader -->
+        <div id="pwa-offline-cache-box" class="info-block" style="display:flex; flex-direction:column; gap:10px;">
+          <span class="info-block__label">Uso 100% sin conexión</span>
+          <p id="offline-cache-status">Descarga las 78 ilustraciones en la memoria local para practicar en avión o sin cobertura.</p>
+          <div class="progress-track hidden" id="offline-progress-wrap">
+            <div class="progress-fill" id="offline-progress-fill" style="width:0%"></div>
+          </div>
+          <button id="cache-all-cards-btn" class="btn btn--sm" onclick="precacheAllCardsOffline()">
+            <span data-ico="download"></span>
+            <span>Guardar las 78 cartas sin conexión</span>
+          </button>
+        </div>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <span class="step-num">A</span>
+            <div><strong style="color:var(--ink-primary);">Android (Chrome / Edge):</strong> Pulsa el menú <strong>⋮</strong> arriba a la derecha y selecciona <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">i</span>
+            <div><strong style="color:var(--ink-primary);">iPhone / iPad (Safari):</strong> Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha) y elige <strong>«Añadir a pantalla de inicio»</strong>.</div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">PC</span>
+            <div><strong style="color:var(--ink-primary);">Ordenador (Chrome / Edge):</strong> Haz clic en el icono de instalación situado en el extremo derecho de la barra de direcciones.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-banner" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-icon"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="./js/icons.js"></script>
+  <script src="./js/cards-data.js"></script>
+  <script src="./js/spreads-data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
